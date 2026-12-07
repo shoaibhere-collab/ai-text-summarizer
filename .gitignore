@@ -1,0 +1,34 @@
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Streamlit
+.streamlit/secrets.toml
+
+# Logs and local build artifacts
+*.log
+
+# Deployment tooling
+.vercel/
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
+
+# Node / frontend
+node_modules/
+dist/
