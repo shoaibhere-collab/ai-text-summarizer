@@ -514,6 +514,7 @@ workspace collapses into a single column.
 The backend deploys to **Railway** (free plan, no credit card) and the frontend to **Vercel** (free Hobby plan). Both read their configuration from committed files: [`railway.json`](railway.json) and [`frontend/vercel.json`](frontend/vercel.json).
 
 **Live backend:** <https://backend-production-ddce872f.up.railway.app>
+**Live frontend:** <https://ai-text-summarizer-zeta-rust.vercel.app>
 
 ### 1. Backend — Railway
 
@@ -538,11 +539,11 @@ The start command binds Uvicorn to `0.0.0.0` on Railway's `$PORT`. Free services
    VITE_API_BASE_URL=https://backend-production-ddce872f.up.railway.app
    ```
    Vite inlines `VITE_*` values at build time, so redeploy after changing it. Never put the Gemini key in a `VITE_*` variable.
-3. Deploy and note the production URL, for example `https://your-app.vercel.app`.
+3. Deploy and note the production URL. This deployment is live at `https://ai-text-summarizer-zeta-rust.vercel.app`.
 
 ### 3. Close the CORS loop
 
-Set the backend's `ALLOWED_ORIGINS` to the exact Vercel production origin (scheme included, no trailing slash) and redeploy the backend. The API rejects browser requests from origins that are not on the list. Until the Vercel URL is known the variable is unset, so the backend responds with `Access-Control-Allow-Origin: *`.
+Set the backend's `ALLOWED_ORIGINS` to the exact Vercel production origin (scheme included, no trailing slash) and redeploy the backend. The API rejects browser requests from origins that are not on the list. In this deployment `ALLOWED_ORIGINS` is set to `https://ai-text-summarizer-zeta-rust.vercel.app`, and any other origin fails the preflight with `400`.
 
 ### Deployment checklist
 
