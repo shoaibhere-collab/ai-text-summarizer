@@ -47,12 +47,16 @@ import {
 import { cn } from "@/lib/utils"
 
 const MAX_CHARACTERS = 20_000
-// Production builds must be given an explicit backend URL; the localhost
-// default only applies to the dev server, so it never ships to a deployment.
+const LOCAL_API_BASE_URL = "http://127.0.0.1:8000"
+const PRODUCTION_API_BASE_URL =
+  "https://backend-production-ddce872f.up.railway.app"
+// `VITE_API_BASE_URL` always wins. When it is unset, the dev server talks to a
+// local backend and production builds talk to the deployed Railway backend, so
+// a deployment never falls back to localhost.
 const CONFIGURED_API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? "").trim()
 const API_BASE_URL = (
   CONFIGURED_API_BASE_URL ||
-  (import.meta.env.DEV ? "http://127.0.0.1:8000" : "")
+  (import.meta.env.DEV ? LOCAL_API_BASE_URL : PRODUCTION_API_BASE_URL)
 ).replace(/\/+$/, "")
 
 interface SummarizeResponse {
@@ -340,12 +344,6 @@ export function Summarizer() {
     resetDownloadFeedback()
 
     try {
-      if (!API_BASE_URL) {
-        throw new Error(
-          "This deployment has no summarizer API configured. Set VITE_API_BASE_URL to the backend URL and rebuild."
-        )
-      }
-
       const response = await fetch(`${API_BASE_URL}/summarize`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },

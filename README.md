@@ -252,7 +252,7 @@ npm run dev
 
 The frontend dev server runs on **http://localhost:5173** by default.
 
-> The included `frontend/.env.example` already points at `http://127.0.0.1:8000`, so no edits are needed for local development unless you change the backend port.
+> The included `frontend/.env.example` already points at `http://127.0.0.1:8000`, so no edits are needed for local development unless you change the backend port. In a production build the same variable defaults to the deployed Railway backend, so a deployment never calls localhost.
 
 ### 4. Verify the setup
 
@@ -310,7 +310,7 @@ VITE_API_BASE_URL=http://127.0.0.1:8000
 
 | Variable             | Required | Default                 | Description                                      |
 | -------------------- | :------: | ----------------------- | ------------------------------------------------ |
-| `VITE_API_BASE_URL`  |    ❌    | `http://127.0.0.1:8000` | Base URL of the FastAPI backend (no trailing `/`). |
+| `VITE_API_BASE_URL`  |    ❌    | dev: `http://127.0.0.1:8000`<br>prod: Railway URL | Base URL of the FastAPI backend (no trailing `/`). Overrides both built-in fallbacks. |
 
 Vite only exposes variables prefixed with `VITE_`, so never place the Gemini key here — it would be shipped to the browser.
 
@@ -538,7 +538,7 @@ The start command binds Uvicorn to `0.0.0.0` on Railway's `$PORT`. Free services
    ```dotenv
    VITE_API_BASE_URL=https://backend-production-ddce872f.up.railway.app
    ```
-   Vite inlines `VITE_*` values at build time, so redeploy after changing it. Never put the Gemini key in a `VITE_*` variable.
+   Vite inlines `VITE_*` values at build time, so redeploy after changing it. Never put the Gemini key in a `VITE_*` variable. This variable is optional: when it is unset, production builds fall back to `https://backend-production-ddce872f.up.railway.app`, while `npm run dev` keeps using `http://127.0.0.1:8000`.
 3. Deploy and note the production URL. This deployment is live at `https://ai-text-summarizer-zeta-rust.vercel.app`.
 
 ### 3. Close the CORS loop
