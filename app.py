@@ -78,6 +78,10 @@ def create_app() -> FastAPI:
             "An unexpected error occurred while processing the request.",
         )
 
+    @app.get("/health", summary="Health check")
+    async def health() -> dict[str, str]:
+        return {"status": "ok"}
+
     @app.post(
         "/summarize",
         response_model=SummarizeResponse,

@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: ai-text-summarizer-api
+    runtime: python
+    plan: free
+    region: oregon
+    buildCommand: pip install --upgrade pip && pip install -r requirements.txt
+    startCommand: uvicorn app:app --host 0.0.0.0 --port $PORT --workers 1
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite
+      # Set to the deployed Vercel origin, e.g. https://your-app.vercel.app
+      - key: ALLOWED_ORIGINS
+        sync: false

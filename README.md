@@ -509,6 +509,48 @@ workspace collapses into a single column.
 
 ---
 
+## Deployment
+
+The backend deploys to **Render** (free web service) and the frontend to **Vercel** (free Hobby plan). Both read their configuration from committed files: [`render.yaml`](render.yaml) and [`frontend/vercel.json`](frontend/vercel.json).
+
+### 1. Backend — Render
+
+1. In the Render dashboard, choose **New → Blueprint** and connect this repository. Render reads `render.yaml` and creates the `ai-text-summarizer-api` web service on the free plan.
+2. Provide the two prompted secrets:
+   - `GEMINI_API_KEY` — your Google Gemini key.
+   - `ALLOWED_ORIGINS` — the frontend origin, for example `https://your-app.vercel.app`. Multiple origins are comma-separated.
+3. Deploy and confirm the service is live:
+   ```bash
+   curl https://<service>.onrender.com/health
+   # {"status":"ok"}
+   ```
+
+The start command binds Uvicorn to `0.0.0.0` on Render's `$PORT`. Free services spin down after 15 minutes of inactivity, so the first request after idle can take up to about a minute.
+
+### 2. Frontend — Vercel
+
+1. Import the repository in Vercel and set **Root Directory** to `frontend`. The framework preset is Vite; `npm ci` and `npm run build` come from `frontend/vercel.json`.
+2. Add the production environment variable:
+   ```dotenv
+   VITE_API_BASE_URL=https://<service>.onrender.com
+   ```
+   Vite inlines `VITE_*` values at build time, so redeploy after changing it. Never put the Gemini key in a `VITE_*` variable.
+3. Deploy and note the production URL, for example `https://your-app.vercel.app`.
+
+### 3. Close the CORS loop
+
+Set the backend's `ALLOWED_ORIGINS` to the exact Vercel production origin (scheme included, no trailing slash) and redeploy the backend. The API rejects browser requests from origins that are not on the list.
+
+### Deployment checklist
+
+- [ ] `GET /health` returns `200 {"status":"ok"}` on the Render URL.
+- [ ] A `POST /summarize` from the Vercel site returns a summary (not a CORS or network error).
+- [ ] PDF/TXT upload extracts text in the browser and summarizes.
+- [ ] TXT and PDF downloads work from the generated summary panel.
+- [ ] `GEMINI_API_KEY` exists only in Render's environment, and `.env` files stay untracked.
+
+---
+
 ## Future Improvements
 
 - **Streaming responses** — stream tokens to the UI so long summaries appear progressively.
